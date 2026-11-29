@@ -5,6 +5,7 @@ import android.content.pm.PackageManager;
 import android.util.Log;
 
 import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import bttv.emote.Emotes;
 import bttv.updater.UpdaterJobService;
@@ -15,7 +16,8 @@ public class Data {
     public static int currentBroadcasterId = -1;
     public static Context ctx;
 
-    public static final HashMap<String, Integer> backgrounds = new HashMap<>(3);
+    // written from network callbacks, read while drawing chat on the main thread
+    public static final ConcurrentHashMap<String, Integer> backgrounds = new ConcurrentHashMap<>(3);
 
     public static String currentBroadcasterName = null;
 

@@ -17,7 +17,7 @@ public class Webp {
             return;
         }
         WebpDrawable webpDrawable = (WebpDrawable) drawable;
-        webpDrawable.setCallback(cb);
+        webpDrawable.setCallback(EmoteFrameThrottle.wrap(webpDrawable, cb));
     }
 
     public static void startWebpDrawable(Drawable drawable) {

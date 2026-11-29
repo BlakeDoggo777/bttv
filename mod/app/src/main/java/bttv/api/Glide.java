@@ -9,6 +9,8 @@ import android.graphics.drawable.shapes.RoundRectShape;
 import android.util.Log;
 import android.widget.TextView;
 
+import java.util.HashMap;
+
 import com.bumptech.glide.Registry;
 import com.bumptech.glide.integration.webp.decoder.WebpDrawable;
 
@@ -28,16 +30,27 @@ public class Glide {
         }
     }
 
+    // One background drawable per color, reused across draws. This runs inside draw(), which
+    // happens every time the chat redraws (e.g. on each animated emote frame), so allocating
+    // here caused constant garbage collection on the UI thread.
+    private static final HashMap<Integer, ShapeDrawable> bgCache = new HashMap<>();
+
     public static void maybeSetBG(UrlDrawable urlDrawable, Canvas canvas, Drawable d) {
-        Integer bg = Data.backgrounds.get(urlDrawable.getUrl());
+        String url = urlDrawable.getUrl();
+        if (url == null) {
+            return;
+        }
+        Integer bg = Data.backgrounds.get(url);
         if (bg == null) {
             return;
         }
-        float[] radii = new float[] { 3.0f, 3.0f, 3.0f, 3.0f, 3.0f, 3.0f, 3.0f, 3.0f };
-        RoundRectShape shape = new RoundRectShape(radii, null, radii);
-
-        ShapeDrawable drawable = new ShapeDrawable(shape);
-        drawable.getPaint().setColor(bg);
+        ShapeDrawable drawable = bgCache.get(bg);
+        if (drawable == null) {
+            float[] radii = new float[] { 3.0f, 3.0f, 3.0f, 3.0f, 3.0f, 3.0f, 3.0f, 3.0f };
+            drawable = new ShapeDrawable(new RoundRectShape(radii, null, radii));
+            drawable.getPaint().setColor(bg);
+            bgCache.put(bg, drawable);
+        }
         drawable.setBounds(d.getBounds());
         drawable.draw(canvas);
     }
