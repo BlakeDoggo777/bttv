@@ -1,0 +1,63 @@
+# Builds the full BTTV APK from this branch and attaches it to a draft release,
+# so it can be downloaded and installed without any local tooling.
+#
+# Same steps as ci.yml, minus the release keystore (forks don't have that secret):
+# the builder signs with its debug key instead, so the result can't be installed
+# over an official BTTV build without uninstalling that first.
+name: build apk
+on:
+  push:
+    branches:
+      - hold-to-reply
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # same base the upstream CI uses
+      - name: download Twitch base APK
+        run: wget -nv "https://www.dropbox.com/scl/fi/tbvzo1maqc4mhiv9g9ua9/twitch-19.0.1.apk?rlkey=sddfn7rh4z802q4wsl46cvatz&st=byzd585o&dl=1" -O twitch.apk
+
+      - name: run build
+        run: |
+          set -o pipefail
+          mkdir -p dist
+          docker run --rm \
+            -v "$(pwd)/twitch.apk:/usr/build/twitch.apk" \
+            -v "$(pwd)/bttv.manifest.json:/usr/build/bttv.manifest.json" \
+            -v "$(pwd)/dist:/usr/build/dist" \
+            -v "$(pwd)/mod:/usr/build/mod" \
+            -v "$(pwd)/patches:/usr/build/patches" \
+            -v "$(pwd)/.all-contributorsrc:/usr/build/.all-contributorsrc" \
+            ghcr.io/bttv-android/builder 2>&1 | tee build.log
+
+      # A draft release is only visible to the repository owner.
+      - name: publish draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          short="${GITHUB_SHA::7}"
+          if [ -f dist/twitch.apk ]; then
+            cp dist/twitch.apk bttv-reply.apk
+            sha256sum bttv-reply.apk | tee sha256.txt
+            gh release create "build-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+              --title "BTTV with hold-to-reply (build ${GITHUB_RUN_NUMBER}, ${short})" \
+              --notes "Built from ${short}. Signed with the builder's debug key: uninstall any other BTTV build before installing this one." \
+              bttv-reply.apk sha256.txt
+          else
+            touch build.log
+            tail -n 600 build.log > build-tail.log
+            gh release create "failed-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+              --title "Build ${GITHUB_RUN_NUMBER} failed (${short})" \
+              --notes "The build did not produce an APK. The end of the build log is attached." \
+              build-tail.log
+            exit 1
+          fi
