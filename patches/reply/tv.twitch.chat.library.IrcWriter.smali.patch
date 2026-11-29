@@ -1,0 +1,17 @@
+diff --git a/smali_classes8/tv/twitch/chat/library/IrcWriter.smali b/smali_classes8/tv/twitch/chat/library/IrcWriter.smali
+--- a/smali_classes8/tv/twitch/chat/library/IrcWriter.smali
++++ b/smali_classes8/tv/twitch/chat/library/IrcWriter.smali
+@@ -1462,6 +1462,13 @@
+     :goto_5
+     if-eqz v9, :cond_c
+ 
++    # BTTV
++    #  add the reply tag when the user is replying to a message
++    invoke-static {v0}, Lbttv/api/Reply;->tagOutgoing(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++    # /BTTV
++
+     .line 83
+     new-instance v1, Ltv/twitch/chat/library/IrcOutput;
+ 

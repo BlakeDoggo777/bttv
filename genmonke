@@ -42,6 +42,11 @@ mv tv.twitch.android.shared.chat.ChatViewPresenter.smali.patch anonchat/.
 mv 'tv.twitch.android.shared.messageinput.impl.ChatMessageInputViewDelegate$State.smali.patch' anonchat/.
 mv tv.twitch.android.shared.chat.observables.ChatConnectionController.smali.patch anonchat/.
 
+# Reply (the ChatViewPresenter hook lives in the anonchat patch above)
+mkdir reply
+mv 'tv.twitch.android.shared.chat.adapter.item.MessageRecyclerItem$ViewHolder$onBindDataItem$1$1$1.smali.patch' reply/.
+mv tv.twitch.chat.library.IrcWriter.smali.patch reply/.
+
 # Stream Settings
 mkdir stream-settings
 mv res.layout.stream_settings_fragment.xml.patch stream-settings/.

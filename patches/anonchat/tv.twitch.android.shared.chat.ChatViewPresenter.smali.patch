@@ -44,3 +44,31 @@ diff --git a/smali_classes6/tv/twitch/android/shared/chat/ChatViewPresenter.smal
  
  .method private final connectAfterUnban()V
      .locals 3
+@@ -2296,6 +2307,27 @@
+ 
+     if-nez p2, :cond_c
+ 
++    # BTTV
++    #  show the Reply / Copy menu; when it returns false, copy the message as before
++    iget-object v2, p0, Ltv/twitch/android/shared/chat/ChatViewPresenter;->activity:Landroidx/fragment/app/FragmentActivity;
++
++    iget-object v3, p0, Ltv/twitch/android/shared/chat/ChatViewPresenter;->chatMessageInputRequestUpdater:Ltv/twitch/android/core/data/source/DataUpdater;
++
++    invoke-virtual {p1}, Ltv/twitch/android/shared/chat/util/ChatItemClickEvent$MessageLongPressEvent;->getMessageId()Ljava/lang/String;
++
++    move-result-object v4
++
++    invoke-virtual {p1}, Ltv/twitch/android/shared/chat/util/ChatItemClickEvent$MessageLongPressEvent;->getRawMessageString()Ljava/lang/String;
++
++    move-result-object v5
++
++    invoke-static {v2, v3, v4, v5}, Lbttv/api/Reply;->onMessageLongPress(Landroid/app/Activity;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)Z
++
++    move-result p2
++
++    if-nez p2, :cond_c
++    # /BTTV
++
+     .line 1050
+     iget-object p2, p0, Ltv/twitch/android/shared/chat/ChatViewPresenter;->copyToClipboardHelper:Ltv/twitch/android/app/core/CopyToClipboardHelper;
+ 

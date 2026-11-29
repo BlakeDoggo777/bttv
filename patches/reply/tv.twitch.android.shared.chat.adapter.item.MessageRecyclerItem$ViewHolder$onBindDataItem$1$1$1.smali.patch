@@ -1,0 +1,17 @@
+diff --git a/smali_classes6/tv/twitch/android/shared/chat/adapter/item/MessageRecyclerItem$ViewHolder$onBindDataItem$1$1$1.smali b/smali_classes6/tv/twitch/android/shared/chat/adapter/item/MessageRecyclerItem$ViewHolder$onBindDataItem$1$1$1.smali
+--- a/smali_classes6/tv/twitch/android/shared/chat/adapter/item/MessageRecyclerItem$ViewHolder$onBindDataItem$1$1$1.smali
++++ b/smali_classes6/tv/twitch/android/shared/chat/adapter/item/MessageRecyclerItem$ViewHolder$onBindDataItem$1$1$1.smali
+@@ -72,6 +72,13 @@
+ .method public final invoke(Landroid/view/MotionEvent;)Ljava/lang/Boolean;
+     .locals 5
+ 
++    # BTTV
++    #  remember which message is being held, for the reply menu
++    iget-object v0, p0, Ltv/twitch/android/shared/chat/adapter/item/MessageRecyclerItem$ViewHolder$onBindDataItem$1$1$1;->$messageItem:Ltv/twitch/android/shared/chat/adapter/item/MessageRecyclerItem;
++
++    invoke-static {v0}, Lbttv/api/Reply;->onLongPress(Ljava/lang/Object;)V
++    # /BTTV
++
+     .line 201
+     iget-object p1, p0, Ltv/twitch/android/shared/chat/adapter/item/MessageRecyclerItem$ViewHolder$onBindDataItem$1$1$1;->$eventDispatcher:Ltv/twitch/android/core/mvp/viewdelegate/EventDispatcher;
+ 
